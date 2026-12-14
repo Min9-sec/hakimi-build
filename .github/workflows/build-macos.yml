@@ -76,8 +76,10 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent "哈基米.app" "哈基米-macos-arm64.zip"
-          shasum -a 256 "哈基米-macos-arm64.zip" | tee SHA256SUMS.txt
+          # ASCII-only asset name (Chinese names get mangled by gh/GitHub release API);
+          # the archive still contains the bundle as 哈基米.app
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent "哈基米.app" "hakimi-macos-arm64.zip"
+          shasum -a 256 "hakimi-macos-arm64.zip" | tee SHA256SUMS.txt
           ls -lh
           df -h /
 
@@ -88,7 +90,7 @@ jobs:
         with:
           name: hakimi-macos-arm64
           path: |
-            dist/哈基米-macos-arm64.zip
+            dist/hakimi-macos-arm64.zip
             dist/SHA256SUMS.txt
           retention-days: 1
           compression-level: 0
@@ -106,13 +108,13 @@ jobs:
           macOS Apple Silicon (arm64) 预构建包（GitHub Actions 产出，ad-hoc 签名）
 
           ## 下载
-          - `哈基米-macos-arm64.zip`：完整 `哈基米.app`（内含官方 Antigravity 底座，无需另装原版）
+          - `hakimi-macos-arm64.zip`：完整 `哈基米.app`（内含官方 Antigravity 底座，无需另装原版）
           - `SHA256SUMS.txt`：校验和
 
           ## 安装（在终端里执行）
           ```bash
           cd ~/Downloads
-          unzip -q 哈基米-macos-arm64.zip
+          unzip -q hakimi-macos-arm64.zip
           rm -rf "/Applications/哈基米.app"
           mv "哈基米.app" /Applications/
           xattr -dr com.apple.quarantine "/Applications/哈基米.app"
@@ -135,5 +137,5 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "哈基米.app macOS ARM64 (Antigravity ${AG_VERSION})" \
             --notes-file notes.md \
-            "dist/哈基米-macos-arm64.zip" "dist/SHA256SUMS.txt"
+            "dist/hakimi-macos-arm64.zip" "dist/SHA256SUMS.txt"
           echo "release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
